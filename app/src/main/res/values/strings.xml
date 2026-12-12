@@ -6,7 +6,7 @@
     <string name="widget_label">New thought</string>
     <string name="widget_description">One tap opens the capture box.</string>
 
-    <string name="capture_hint">Type… · +2h later · -1d repeat</string>
+    <string name="capture_hint">Type… · +1h later · -1d daily</string>
 
     <string name="channel_name">Returning thoughts</string>
     <string name="channel_description">Captured thoughts come back here until they are done.</string>
@@ -44,20 +44,20 @@
 
     <string name="delay_button">Back every %s</string>
     <string name="delay_title">Comes back every</string>
-    <string name="delay_text">Anything not done comes back this often until ✓ Done, after capture and after each swipe-away. Type +2h when capturing to set a different first return.</string>
+    <string name="delay_text">Not done? Comes back this often.</string>
     <string name="menu_edit_text">Edit text</string>
     <string name="menu_repeat">Repeat…</string>
     <string name="menu_delete">Delete</string>
     <string name="deleted">Thought deleted</string>
     <string name="undo">Undo</string>
     <string name="repeat_title">Repeat every</string>
-    <string name="repeat_text">Comes back on this rhythm even after ✓ Done. Type -1d when capturing to do it right away.</string>
+    <string name="repeat_text">Comes back this often, even when done.</string>
     <string name="info">What does this do?</string>
     <string name="repeat_turn_off">Turn off</string>
     <string name="unit_min">minutes</string>
     <string name="unit_h">hours</string>
     <string name="unit_d">days</string>
-    <string name="duration_range">Between 1 min and 365 days.</string>
+    <string name="duration_range">1 min to 365 days.</string>
 
     <string name="saved">✓ Back %s</string>
     <string name="saved_recurring">✓ Back %1$s · ↻ every %2$s</string>
