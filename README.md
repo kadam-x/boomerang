@@ -34,8 +34,8 @@ the system doesn't delay your thoughts.
 ## Using it
 
 - **Back every 15 min:** the one rule of the app: anything not done keeps coming back until you tap
-  ✓ Done. The button in the list sets how often (1 minute to 4 hours); it applies after capture
-  (unless there's a `+` code) and after each swipe-away, recurring thoughts included.
+  ✓ Done. The button in the list sets how often (a number plus min, hours or days); it applies
+  after capture (unless there's a `+` code) and after each swipe-away, recurring thoughts included.
 - **`+` sets the first return:** `call mom +2h` comes back in 2 hours instead of the default.
 - **`-` makes it recurring:** `water the plants -3d` comes back every 3 days, even after ✓ Done, on
   a fixed rhythm (missed ones don't pile up). Combine them: `plants +1h -1w`.

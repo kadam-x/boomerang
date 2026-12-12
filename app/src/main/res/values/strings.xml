@@ -51,10 +51,13 @@
     <string name="menu_delete">Delete</string>
     <string name="deleted">Thought deleted</string>
     <string name="undo">Undo</string>
-    <string name="repeat_title">Repeat</string>
+    <string name="repeat_title">Repeat every</string>
     <string name="repeat_text">A recurring thought comes back on a fixed rhythm, even after ✓ Done. Tip: add -1d or -1w when capturing.</string>
-    <string name="repeat_off">Off (done means done)</string>
-    <string name="repeat_every">Every %s</string>
+    <string name="repeat_turn_off">Turn off</string>
+    <string name="unit_min">min</string>
+    <string name="unit_h">hours</string>
+    <string name="unit_d">days</string>
+    <string name="duration_range">Between 1 min and 365 days.</string>
 
     <string name="saved">✓ Back %s</string>
     <string name="saved_recurring">✓ Back %1$s · ↻ every %2$s</string>

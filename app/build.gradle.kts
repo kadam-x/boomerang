@@ -14,8 +14,8 @@ android {
         applicationId = "hu.kadam.boomerang"
         minSdk = 29
         targetSdk = 37
-        versionCode = 5
-        versionName = "1.4"
+        versionCode = 6
+        versionName = "1.5"
     }
 
     // Release signing reads its key from ~/.gradle/gradle.properties, never from the repo.

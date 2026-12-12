@@ -14,7 +14,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,8 +28,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -48,7 +45,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -76,7 +72,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import hu.kadam.boomerang.core.Settings
 import hu.kadam.boomerang.R
 import hu.kadam.boomerang.app
 import hu.kadam.boomerang.data.Thought
@@ -319,9 +314,11 @@ private fun ListScreen() {
     }
 
     if (pickDelay) {
-        DelayDialog(
-            current = delayMinutes,
-            onPick = {
+        DurationDialog(
+            title = stringResource(R.string.delay_title),
+            text = stringResource(R.string.delay_text),
+            initialMinutes = delayMinutes,
+            onSave = {
                 delayMinutes = it
                 context.app.settings.returnDelayMinutes = it
                 pickDelay = false
@@ -342,13 +339,22 @@ private fun ListScreen() {
     }
 
     repeating?.let { thought ->
-        RecurrenceDialog(
-            current = thought.repeatMinutes,
-            onPick = { minutes ->
+        DurationDialog(
+            title = stringResource(R.string.repeat_title),
+            text = stringResource(R.string.repeat_text),
+            // A thought that doesn't repeat yet starts from "1 day".
+            initialMinutes = thought.repeatMinutes ?: (24 * 60),
+            onSave = { minutes ->
                 repeating = null
                 scope.launch { repo.setRecurrence(thought.id, minutes) }
             },
             onDismiss = { repeating = null },
+            onTurnOff = if (thought.recurring) {
+                {
+                    repeating = null
+                    scope.launch { repo.setRecurrence(thought.id, null) }
+                }
+            } else null,
         )
     }
 }
@@ -361,78 +367,6 @@ private fun SectionHeader(title: String) {
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(top = 12.dp, bottom = 4.dp, start = 4.dp),
     )
-}
-
-/** Picks how long until a thought comes back (after capture and after each swipe-away). */
-@Composable
-private fun DelayDialog(current: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.delay_title)) },
-        text = {
-            Column {
-                Text(
-                    stringResource(R.string.delay_text),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(bottom = 8.dp),
-                )
-                Settings.OPTIONS.forEach { minutes ->
-                    OptionRow(formatDuration(LocalContext.current, minutes), minutes == current) { onPick(minutes) }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-        },
-    )
-}
-
-/** Makes a thought recurring, changes its interval, or turns recurrence off (`null`). */
-@Composable
-private fun RecurrenceDialog(current: Int?, onPick: (Int?) -> Unit, onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    // A custom interval typed as a "-" code (e.g. -45) is listed too, so it shows as selected.
-    val options = (RECURRENCE_OPTIONS + listOfNotNull(current)).distinct().sorted()
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.repeat_title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(
-                    stringResource(R.string.repeat_text),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(bottom = 8.dp),
-                )
-                OptionRow(stringResource(R.string.repeat_off), selected = current == null) { onPick(null) }
-                options.forEach { minutes ->
-                    OptionRow(
-                        stringResource(R.string.repeat_every, formatDuration(context, minutes)),
-                        selected = minutes == current,
-                    ) { onPick(minutes) }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-        },
-    )
-}
-
-/** Hour, 1–3 days, 1, 2 and 4 weeks. Anything else can be typed as a "-" code. */
-private val RECURRENCE_OPTIONS = listOf(60, 1440, 2 * 1440, 3 * 1440, 7 * 1440, 14 * 1440, 28 * 1440)
-
-/** One radio-button line in the delay / repeat pickers. */
-@Composable
-private fun OptionRow(label: String, selected: Boolean, onClick: () -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(selected = selected, onClick = onClick),
-    ) {
-        RadioButton(selected = selected, onClick = null)
-        Text(label, modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp))
-    }
 }
 
 /** Edits a thought's text (opened with a long press on a row). */

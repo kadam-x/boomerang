@@ -164,8 +164,10 @@ minutes once at the end).
       appears under **Recurring**. When it arrives, tap ✓ Done: it stays in the list checked off
       (not struck through), shows "in 1 min"/"in 2 min", and comes back on the 2-minute rhythm.
       Swiping it away instead brings it back after the return delay.
-- [ ] **Recurrence from the menu**: long-press an ordinary thought → "Repeat…" → "Every 1 h": it moves
-      to Recurring. "Off" makes it ordinary again (a checked-off one moves to Done).
+- [ ] **Recurrence from the menu**: long-press an ordinary thought → "Repeat…" → type 1, pick
+      "hours", Save: it moves to Recurring. "Turn off" makes it ordinary again (a checked-off one
+      moves to Done).
+- [ ] **Duration picker**: 0 or an empty number can't be saved; neither can more than 365 days.
 - [ ] **Clear done items** leaves recurring thoughts alone.
 - [ ] **Delete**: long-press any thought (recurring too) → "Delete". It disappears with its
       notification; "Undo" in the bar at the bottom brings it back as it was.
