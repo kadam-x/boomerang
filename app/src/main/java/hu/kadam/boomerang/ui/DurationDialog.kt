@@ -3,7 +3,7 @@ package hu.kadam.boomerang.ui
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
@@ -12,9 +12,11 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -60,6 +63,7 @@ fun DurationDialog(
     // Shown in the largest unit that divides it evenly: 120 → 2 hours, 2880 → 2 days.
     val initialUnit = DurationUnit.entries.last { initialMinutes % it.minutes == 0 }
     var unit by remember { mutableStateOf(initialUnit) }
+    var unitMenuOpen by remember { mutableStateOf(false) }
     var amount by remember {
         val digits = (initialMinutes / initialUnit.minutes).toString()
         // All selected, so typing replaces it.
@@ -78,32 +82,49 @@ fun DurationDialog(
         text = {
             Column {
                 Text(text, style = MaterialTheme.typography.bodyMedium)
-                OutlinedTextField(
-                    value = amount,
-                    onValueChange = { new ->
-                        if (new.text.length <= 6 && new.text.all(Char::isDigit)) amount = new
-                    },
-                    singleLine = true,
-                    isError = amount.text.isNotEmpty() && !valid,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = ImeAction.Done,
-                    ),
-                    keyboardActions = KeyboardActions(onDone = { save() }),
-                    modifier = Modifier
-                        .padding(top = 16.dp)
-                        .width(120.dp)
-                        .focusRequester(focusRequester),
-                )
-                // Below the number rather than beside it, so the labels never get squeezed.
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 12.dp)) {
-                    DurationUnit.entries.forEachIndexed { index, option ->
-                        SegmentedButton(
-                            selected = option == unit,
-                            onClick = { unit = option },
-                            shape = SegmentedButtonDefaults.itemShape(index, DurationUnit.entries.size),
-                            icon = {},
-                        ) { Text(stringResource(option.label)) }
+                // Number on the left, unit dropdown on the right.
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 16.dp)) {
+                    OutlinedTextField(
+                        value = amount,
+                        onValueChange = { new ->
+                            if (new.text.length <= 6 && new.text.all(Char::isDigit)) amount = new
+                        },
+                        singleLine = true,
+                        isError = amount.text.isNotEmpty() && !valid,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Done,
+                        ),
+                        keyboardActions = KeyboardActions(onDone = { save() }),
+                        modifier = Modifier
+                            .weight(1f)
+                            .focusRequester(focusRequester),
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    ExposedDropdownMenuBox(
+                        expanded = unitMenuOpen,
+                        onExpandedChange = { unitMenuOpen = it },
+                        modifier = Modifier.weight(1.3f),
+                    ) {
+                        OutlinedTextField(
+                            value = stringResource(unit.label),
+                            onValueChange = {},
+                            readOnly = true,
+                            singleLine = true,
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = unitMenuOpen) },
+                            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+                        )
+                        ExposedDropdownMenu(expanded = unitMenuOpen, onDismissRequest = { unitMenuOpen = false }) {
+                            DurationUnit.entries.forEach { option ->
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(option.label)) },
+                                    onClick = {
+                                        unit = option
+                                        unitMenuOpen = false
+                                    },
+                                )
+                            }
+                        }
                     }
                 }
                 if (amount.text.isNotEmpty() && !valid) {
