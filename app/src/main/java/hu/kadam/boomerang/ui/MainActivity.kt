@@ -300,7 +300,6 @@ private fun ListScreen() {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.delete_done_confirm_title)) },
-            text = { Text(stringResource(R.string.delete_done_confirm_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false

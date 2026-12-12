@@ -17,6 +17,8 @@ import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
@@ -64,6 +67,7 @@ fun DurationDialog(
     val initialUnit = DurationUnit.entries.last { initialMinutes % it.minutes == 0 }
     var unit by remember { mutableStateOf(initialUnit) }
     var unitMenuOpen by remember { mutableStateOf(false) }
+    var showInfo by remember { mutableStateOf(false) }
     var amount by remember {
         val digits = (initialMinutes / initialUnit.minutes).toString()
         // All selected, so typing replaces it.
@@ -78,12 +82,30 @@ fun DurationDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, modifier = Modifier.weight(1f))
+                // The explanation stays hidden until asked for.
+                IconButton(onClick = { showInfo = !showInfo }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_info),
+                        contentDescription = stringResource(R.string.info),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
         text = {
             Column {
-                Text(text, style = MaterialTheme.typography.bodyMedium)
+                if (showInfo) {
+                    Text(
+                        text,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(bottom = 16.dp),
+                    )
+                }
                 // Number on the left, unit dropdown on the right.
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
                         value = amount,
                         onValueChange = { new ->
